@@ -1,0 +1,10 @@
+# GitHub Release titles for duet-mesh-history, one per line (blank lines and # comments ignored).
+# Picked by version index (semver-sorted), wrapping if it runs out. Bed-mesh puns.
+On the Level
+A Mesh of Times Past
+Bed Time Stories
+Warp and Weft
+Plane and Simple
+Points of Interest
+Tilt-a-Whirl
+Flat Earth Society

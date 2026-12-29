@@ -1,0 +1,156 @@
+{
+	"title": "Mesh History",
+	"menuCaption": "Mesh History",
+	"cancel": "Cancel",
+	"save": "Save",
+	"disconnected": "Not connected to the machine.",
+	"cancelled": "Cancelled. Maps already loaded are kept.",
+	"progress": "Loaded {done} of {total}",
+	"loadFailed": "{n} file(s) could not be loaded; see the entries in the library.",
+	"saved": "Saved as {name}.",
+	"savedNoMeta": "Saved as {name}, but its note and temperature could not be written: {error}",
+	"imported": "Imported as {name}.",
+	"importInvalid": "{name} is not a usable height map: {error}",
+	"tabs": { "library": "Library", "compare": "Compare", "repeat": "Repeatability", "trend": "Trend", "auto": "Automation", "about": "About" },
+	"library": {
+		"read": "Read library",
+		"saveCurrent": "Save current map to history",
+		"import": "Import CSV",
+		"loadAll": "Load all",
+		"load": "Load",
+		"export": "Download",
+		"copy": "Save copy to history",
+		"edit": "Edit",
+		"delete": "Delete",
+		"active": "Active height map: {name}",
+		"noActive": "No height map is active. Use a Save copy button, or load one with G29 S1 first.",
+		"isActive": "Active",
+		"notRead": "Press Read library to list the height maps on the machine. Nothing is read until you do.",
+		"empty": "No height maps found in the system directory or the history folder.",
+		"noDate": "Date unknown",
+		"noPoints": "no probed points",
+		"stats": "{grid}, {n} of {total} points. Mean {mean}, RMS deviation {dev}, min {min}, max {max} mm.",
+		"bed": "Bed {t} °C",
+		"bedUnknown": "Bed temperature not recorded",
+		"chamber": "Chamber {t} °C at save time",
+		"tool": "Tool T{n}",
+		"folder": { "system": "System folder", "history": "History" },
+		"date": { "header": "from the file header", "modified": "file last modified", "filename": "from the file name", "unknown": "no date available" },
+		"bedSource": { "save": "at save time, not probing time", "user": "entered by you", "filename": "from the file name, recorded by the macro", "none": "not recorded" }
+	},
+	"meta": {
+		"saveTitle": "Save to history",
+		"editTitle": "Edit note and temperature",
+		"saveHint": "The temperature offered is the bed temperature right now, which may differ from when the bed was probed.",
+		"bedTemp": "Bed temperature (°C)",
+		"bedHint": "Correct it if the map was probed at another temperature. Leave empty if unknown.",
+		"note": "Note"
+	},
+	"index": {
+		"corrupt": "The index file is unreadable, so notes and temperatures are hidden. The maps are unaffected. The next change copies the old file to index.json.bak first.",
+		"newer": "The index was written by a newer version of this plugin. Notes and temperatures cannot be changed here."
+	},
+	"duplicate": { "title": "Identical map already saved", "prompt": "{name} holds the same heights. Save another copy anyway?", "skipped": "Not saved: {name} already holds the same map." },
+	"delete": { "title": "Delete height map", "prompt": "Delete {name}? This cannot be undone.", "done": "Deleted {name}." },
+	"overwrite": { "title": "Replace file", "prompt": "{name} already exists. Replace it, and discard its note and temperature?" },
+	"options": {
+		"offset": "Remove height offset",
+		"offsetHelp": "Ignore a uniform shift of the whole map, such as a different probe trigger height or Z datum.",
+		"tilt": "Remove tilt",
+		"tiltHelp": "Ignore the bed leaning differently (the best-fit plane slope), so what remains is a change of shape."
+	},
+	"compare": {
+		"a": "Map A (reference)",
+		"b": "Map B",
+		"difference": "Difference B - A",
+		"run": "Compare",
+		"needTwo": "Read the library first; comparing needs at least two maps.",
+		"interpolated": "The grids differ, so values are interpolated, on the overlapping area only.",
+		"unknown": "Cannot be determined from these points"
+	},
+	"failure": {
+		"axes": "These maps use different axis letters, so their positions cannot be matched.",
+		"noOverlap": "The probed areas of these maps do not overlap.",
+		"noCommonPoints": "No point is probed in all of the chosen maps.",
+		"tooFew": "Repeatability needs at least three maps."
+	},
+	"figures": {
+		"points": "Points compared",
+		"offset": "Mean height offset",
+		"tilt": "Tilt across {axis}",
+		"shapeRms": "Shape change, RMS",
+		"shapePv": "Shape change, peak to valley",
+		"shown": "Difference map as shown",
+		"shownValue": "mean {mean}, RMS deviation {dev}, min {min}, max {max} mm"
+	},
+	"summary": {
+		"same": "No meaningful difference (RMS {rms} mm).",
+		"offsetOnly": "Only the overall height differs.",
+		"mostlyTilt": "Mostly tilt.",
+		"mostlyShape": "Mostly a change of shape.",
+		"mixed": "A mix of tilt and shape change.",
+		"offsetUp": "B is {v} mm higher overall.",
+		"offsetDown": "B is {v} mm lower overall.",
+		"tilt": "Tilt: {v} mm across {axis}.",
+		"shapeSame": "Shape unchanged ({rms} mm RMS).",
+		"shapeSmall": "Shape changed slightly, by {rms} mm RMS.",
+		"shapeChanged": "Shape changed by {rms} mm RMS.",
+		"tiltUnknown": "Tilt cannot be fully determined: the compared points do not span both axes."
+	},
+	"report": { "title": "Height map comparison", "options": "Removed", "offsetRemoved": "height offset", "tiltRemoved": "tilt", "none": "nothing", "tilt": "Tilt", "summary": "Summary" },
+	"map": { "hint": "Hover, tap or use the arrow keys to read a point. A cross marks an unprobed point.", "unprobed": "not probed", "orientation": "{x} to the right, {y} upwards (front left is bottom left)." },
+	"repeat": {
+		"caveat": "The spread mixes probe repeatability with real movement of the bed unless the maps were taken back to back under the same conditions.",
+		"maps": "Maps (three or more)",
+		"run": "Calculate",
+		"figures": "{maps} maps, {points} common points. RMS standard deviation {rms} mm, worst point {max} mm, largest range {range} mm.",
+		"deviation": "Standard deviation per point",
+		"range": "Range per point"
+	},
+	"trend": {
+		"intro": "Trends use the saved history. Tilt is measured across each map's own probed area; flatness is what is left after removing tilt.",
+		"load": "Load saved maps",
+		"none": "No saved maps yet. Read the library, or save a map.",
+		"noPoints": "Nothing to plot. Load the saved maps; plotting against temperature also needs a recorded temperature.",
+		"against": "Plot against",
+		"metric": "Value",
+		"map": "Map",
+		"excluded": "{n} map(s) with different axis letters are left out.",
+		"mixedAreas": "The maps cover different areas, so tilt and flatness are not strictly comparable.",
+		"fit": "Fitted slope {slope} mm per 10 °C from {n} maps, R squared {r2}. A few maps do not show cause: other conditions may differ too.",
+		"noFit": {
+			"points": "No slope shown: only {n} map(s) with a temperature; at least 4 are needed.",
+			"spread": "No slope shown: the temperatures span only {spread} °C; at least 10 °C is needed."
+		},
+		"x": { "date": "Date", "temp": "Bed temperature" },
+		"metrics": { "offset": "Mean height", "tiltX": "Tilt, first axis", "tiltY": "Tilt, second axis", "flatRms": "Flatness, RMS", "flatPv": "Flatness, peak to valley" }
+	},
+	"auto": {
+		"intro": "Optional: add these lines to mesh.g after G29 S0 to keep a dated copy of every new map. The plugin never edits your files.",
+		"folder": "The folder {path} must exist first: the firmware does not create it. Saving one map from the library creates it.",
+		"version": "Needs RepRapFirmware {v} or later and a set clock; without a clock nothing is saved.",
+		"sideEffect": "Afterwards the firmware reports the dated copy as the active map file. G29 S1 still loads heightmap.csv. The copy includes any Z datum shift in force, which Remove height offset takes out.",
+		"bed": "The file name records the temperature of bed heater {n}.",
+		"noBed": "No bed heater detected (or not connected), so no temperature is recorded.",
+		"copy": "Copy",
+		"copied": "Copied.",
+		"copyFailed": "Could not copy automatically. Tap the text to select it, then copy."
+	},
+	"widget": {
+		"title": "Mesh History",
+		"description": "Compare the two most recent saved height maps.",
+		"compare": "Compare latest two",
+		"pair": "From {a} to {b}",
+		"needTwo": "Save at least two maps to history first.",
+		"unreadable": "One of the two newest maps could not be read."
+	},
+	"about": { "description": "Keeps dated copies of bed height maps and compares them. Read-only towards the machine: it never sends G-code.", "docs": "Documentation", "report": "Copy diagnostic report", "copied": "Diagnostics copied.", "copyFailed": "Could not copy the diagnostics." },
+	"updates": {
+		"title": "Mesh History update",
+		"notifyPlugin": "Mesh History v{version} is available. Open Plugins → Mesh History to update.",
+		"notifyDwc": "Mesh History v{version} needs DuetWebControl {dwc} — update DWC first.",
+		"applyFailed": "No downloadable asset found for this release.",
+		"corsBlocked": "Couldn't fetch the update automatically — opening the download instead.",
+		"installedReload": "v{version} installed. Reload DWC to finish."
+	}
+}

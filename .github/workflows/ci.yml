@@ -1,0 +1,12 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    uses: jaysuk/dwc-plugin-workflows/.github/workflows/ci.yml@v1
+    with:
+      dwc-ref: v3.7-dev

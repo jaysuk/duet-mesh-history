@@ -1,0 +1,30 @@
+{
+	"name": "duet-mesh-history",
+	"version": "0.1.0",
+	"description": "Keep a history of bed height maps and compare them - a Duet Web Control 3.7 plugin.",
+	"private": true,
+	"license": "GPL-3.0-or-later",
+	"homepage": "https://github.com/jaysuk/duet-mesh-history",
+	"scripts": {
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"typecheck": "dwc-plugin-typecheck",
+		"verify-build": "dwc-plugin-verify-build",
+		"release": "node scripts/release.mjs"
+	},
+	"dependencies": {
+		"dwc-gcode-core": "^1.41.0",
+		"dwc-plugin-runtime": "^0.8.9"
+	},
+	"devDependencies": {
+		"@vitejs/plugin-vue": "^6.0.10",
+		"@vitest/coverage-v8": "^5.0.5",
+		"@vue/test-utils": "^2.5.1",
+		"dwc-plugin-test-kit": "^0.2.10",
+		"happy-dom": "^21.0.3",
+		"vitest": "^5.0.5",
+		"vue": "^3.5.44",
+		"vuetify": "^4.2.6"
+	}
+}
