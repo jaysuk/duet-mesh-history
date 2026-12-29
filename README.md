@@ -2,7 +2,7 @@
 
 A DuetWebControl 3.7 plugin that keeps dated copies of bed height maps and compares them: drift over time, change with bed temperature, probe repeatability, and warping versus plain tilt.
 
-It has no SBC component, so it installs the same way on a standalone Duet and in SBC mode. It never sends G-code and never moves the machine. It has not been tested on hardware.
+It has no SBC component, so it installs the same way on a standalone Duet and in SBC mode. It never sends G-code and never moves the machine. It has been tested on real hardware.
 
 ## Install
 
