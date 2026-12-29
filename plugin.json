@@ -2,7 +2,7 @@
 	"id": "MeshHistory",
 	"name": "Mesh History",
 	"author": "James Skitt",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"license": "GPL-3.0-or-later",
 	"homepage": "https://github.com/jaysuk/duet-mesh-history",
 	"dwcVersion": "auto-major",
