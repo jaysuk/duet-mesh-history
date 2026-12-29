@@ -8,11 +8,13 @@
  *  - state.time is null while the clock is not set (ExpressionValue(DateTime) with 0).
  */
 export const SNIPPET_MIN_RRF = "3.6.0";
+/** Start of the first line; how an earlier copy is found again. */
+export const SNIPPET_MARKER = "; --- Mesh History";
 
 export function buildSnippet(bedHeater: number | null): string {
 	const lines = [
-		"; --- Mesh History: keep a dated copy of the height map (RRF 3.6 or later) ---",
-		"; Put this in mesh.g after G29 S0. The folder 0:/sys/MeshHistory must already exist.",
+		`${SNIPPET_MARKER}: keep a dated copy of the height map (RRF 3.6 or later) ---`,
+		"; Keep this straight after G29 S0. The folder 0:/sys/MeshHistory must exist.",
 		"if state.time != null",
 		"\tvar mhTime = \"\" ^ state.time",
 		"\tvar mhName = take(var.mhTime, 10) ^ \"_\" ^ take(drop(var.mhTime, 11), 2) ^ \"-\" ^ take(drop(var.mhTime, 14), 2) ^ \"-\" ^ drop(var.mhTime, 17)",

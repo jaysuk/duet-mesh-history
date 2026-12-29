@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dwc, mountInDwc, resetDwc, sentCodes, setConnected } from "dwc-plugin-test-kit";
 
 import { csv, map } from "../src/__tests__/helpers";
+import GcodeEditor from "../src/components/GcodeEditor.vue";
 import MeshHistoryWidget from "../src/components/MeshHistoryWidget.vue";
 import en from "../src/i18n/en.json";
 import MeshHistory from "../src/MeshHistory.vue";
@@ -173,6 +174,53 @@ describe("page", () => {
 		await tab(w, "Automation");
 		expect(w.find('[data-test="snippet"]').text()).toContain("heat.heaters[0].current");
 		expect(touched()).toBe(0);
+	});
+	const stubs = { global: { stubs: { VDialog: { props: ["modelValue"], template: "<div v-if='modelValue'><slot /></div>" } } } };
+	it("previews the change to mesh.g and writes it only on Save", async () => {
+		use({ "0:/sys/mesh.g": "M561\nG29 S0\nG1 Z10\n" });
+		const w = mountInDwc(MeshHistory, stubs);
+		await tab(w, "Automation");
+		await click(w, "check-macros");
+		expect(w.findAll('[data-test="macro"]')).toHaveLength(1);
+		await click(w, "review");
+		expect(w.findAll(".mh-added").length).toBe(6);
+		expect(w.findAll(".mh-removed")).toHaveLength(0);
+		await click(w, "macro-cancel");
+		expect(machine.writes).toEqual([]);
+		await click(w, "review");
+		await click(w, "macro-save");
+		expect(machine.writes).toHaveLength(2);
+		expect(machine.files.get("0:/sys/mesh.g")).toContain("G29 S0\n; --- Mesh History");
+		expect(w.find('[data-test="macro-dialog"]').exists()).toBe(false);
+		expect(w.text()).toContain("already there");
+		expect(w.text()).toContain("The old version is 0:/sys/mesh.g.mesh-history-");
+		expect(sentCodes()).toEqual([]);
+	});
+	it("opens the editor for a macro it must not change itself, and saves what was typed with the file's line ends", async () => {
+		use({ "0:/sys/mesh.g": "if true\r\n\tG29 S0\r\n" });
+		const w = mountInDwc(MeshHistory, stubs);
+		await tab(w, "Automation");
+		await click(w, "check-macros");
+		await click(w, "review");
+		expect(w.text()).toContain("inside an if or a loop");
+		expect(w.find('[data-test="macro-save"]').attributes("disabled")).toBeDefined();
+		const editor = w.findComponent(GcodeEditor);
+		const view = (editor.vm as unknown as { instance: { view: { dispatch(t: unknown): void } } }).instance.view;
+		view.dispatch({ changes: { from: 0, insert: "; hi\n" } });
+		await flushPromises();
+		await click(w, "macro-save");
+		expect(machine.files.get("0:/sys/mesh.g")).toBe("; hi\r\nif true\r\n\tG29 S0\r\n");
+	});
+	it("keeps the dialog open with the reason when the file changed meanwhile", async () => {
+		use({ "0:/sys/mesh.g": "G29 S0\n" });
+		const w = mountInDwc(MeshHistory, stubs);
+		await tab(w, "Automation");
+		await click(w, "check-macros");
+		await click(w, "review");
+		machine.files.set("0:/sys/mesh.g", "G29 S0 ; new\n");
+		await click(w, "macro-save");
+		expect(w.find('[data-test="macro-dialog"]').text()).toContain("nothing was written");
+		expect(machine.writes).toEqual([]);
 	});
 });
 

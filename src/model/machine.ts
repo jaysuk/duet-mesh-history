@@ -1,6 +1,7 @@
 /**
  * All machine access. No G-code is ever sent: only file list / read / write, one request at a time.
  */
+import { planAutomation, probesDirectly, type AutomationPlan } from "./automation";
 import { HISTORY_FOLDER, INDEX_BACKUP_FILE, INDEX_FILE } from "./constants";
 import { parseMap } from "./heightMap";
 import { emptyEntry, mapHash, parseIndex, serialiseIndex, timestampStem, uniqueName, type Index, type IndexEntry, type ParsedIndex } from "./history";
@@ -189,6 +190,48 @@ export async function importMap(m: Machine, dirs: Dirs, name: string, text: stri
 	await write(m, `${dirs.history}/${name}`, text);
 	// A replaced file must not keep the old file's note and temperature.
 	await updateIndex(m, dirs, (entries) => { entries[name] = { ...emptyEntry(), hash: mapHash(text) }; });
+}
+
+/**
+ * Reads mesh.g and bed.g and plans the change for each. mesh.g is always offered; bed.g only when it probes by itself.
+ * Missing means "not in the listing": a file that is there but cannot be read is an error, never treated as empty.
+ */
+export async function readAutomation(m: Machine, dirs: Dirs, bedHeater: number | null, firmware: string | null): Promise<Array<AutomationPlan>> {
+	const items = await m.getFileList(dirs.system);
+	const plans: Array<AutomationPlan> = [];
+	for (const wanted of ["mesh.g", "bed.g"]) {
+		const name = items.find((f) => !f.isDirectory && f.name.toLowerCase() === wanted)?.name;
+		if (name === undefined && wanted !== "mesh.g") continue;
+		const file = { name: name ?? wanted, path: `${dirs.system}/${name ?? wanted}` };
+		const text = name === undefined ? null : await readText(m, file.path);
+		if (wanted !== "mesh.g" && !probesDirectly(text ?? "")) continue;
+		plans.push(planAutomation(file, text, bedHeater, firmware));
+	}
+	return plans;
+}
+
+export class MacroChangedError extends Error {
+	constructor() {
+		super("The file changed since it was read.");
+		this.name = "MacroChangedError";
+	}
+}
+
+/** Writes a previewed macro: re-checks the file, backs it up next to the original, writes, reads back. Returns the backup path. */
+export async function writeAutomation(m: Machine, dirs: Dirs, plan: AutomationPlan, text: string, now: Date): Promise<string | null> {
+	const items = await m.getFileList(dirs.system);
+	const exists = items.some((f) => !f.isDirectory && f.name.toLowerCase() === plan.name.toLowerCase());
+	if ((exists ? await readText(m, plan.path) : null) !== plan.before) throw new MacroChangedError();
+	// The firmware does not create the folder the new lines save into.
+	await ensureHistoryFolder(m, dirs);
+	let backup: string | null = null;
+	if (plan.before) {
+		backup = `${plan.path}.mesh-history-${timestampStem(now)}.bak`;
+		await write(m, backup, plan.before);
+	}
+	await write(m, plan.path, text);
+	if (await readText(m, plan.path) !== text) throw new Error(`${plan.path} does not match what was sent. Backup: ${backup ?? "none"}`);
+	return backup;
 }
 
 /** Only ever deletes inside the history folder. */

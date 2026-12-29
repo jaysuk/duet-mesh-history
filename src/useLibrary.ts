@@ -7,11 +7,12 @@ import { computed, reactive, ref, watch } from "vue";
 import { showConfirmDialog } from "@/composables/useConfirmDialog";
 import { useMachineStore } from "@/stores/machine";
 
+import type { AutomationPlan } from "./model/automation";
 import { parseMap } from "./model/heightMap";
 import { emptyEntry, readTemps, safeImportName, type IndexEntry } from "./model/history";
 import { buildRow, sortRows, type LoadState, type MapRow } from "./model/library";
 import {
-	deleteFromHistory, dirsFor, importExists, importMap, listLibrary, readText, saveToHistory, updateIndex,
+	deleteFromHistory, dirsFor, importExists, importMap, listLibrary, MacroChangedError, readAutomation, readText, saveToHistory, updateIndex, writeAutomation,
 	type Listing, type Machine,
 } from "./model/machine";
 import { saveBlob } from "./download";
@@ -34,10 +35,12 @@ export function useLibrary() {
 
 	const connected = computed(() => store.isConnected);
 	const model = computed(() => store.model as unknown as {
+		boards?: Array<{ firmwareVersion?: string } | null>;
 		directories?: { system?: string };
 		move?: { compensation?: { file?: string | null } };
 	});
 	const dirs = computed(() => dirsFor(model.value?.directories?.system));
+	const firmware = computed(() => model.value?.boards?.[0]?.firmwareVersion || null);
 	const activeFile = computed(() => model.value?.move?.compensation?.file || null);
 
 	const rows = computed<Array<MapRow>>(() => {
@@ -184,7 +187,26 @@ export function useLibrary() {
 		});
 	}
 
+	async function planMacros(): Promise<Array<AutomationPlan> | undefined> {
+		return run(() => readAutomation(machine, dirs.value, readTemps(store.model).bedHeater, firmware.value));
+	}
+
+	/** True when the file was written. */
+	async function saveMacro(plan: AutomationPlan, text: string): Promise<boolean> {
+		return (await run(async () => {
+			try {
+				const backup = await writeAutomation(machine, dirs.value, plan, text, new Date());
+				say("success", backup ? tr("auto.savedBackup", { path: plan.path, backup }) : tr("auto.savedNew", { path: plan.path }));
+				return true;
+			} catch (e) {
+				if (e instanceof MacroChangedError) throw new Error(tr("auto.changed", { path: plan.path }));
+				throw e;
+			}
+		})) === true;
+	}
+
 	return reactive({
+		firmware, planMacros, saveMacro,
 		listing, rows, busy, progress, message, connected, dirs, activeFile,
 		temps: computed(() => readTemps(store.model)),
 		refresh, loadMany, cancel, save, edit, remove, importFile, exportFile,

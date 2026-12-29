@@ -8,7 +8,9 @@ DWC 3.7 plugin. Family scaffolding guide: `jaysuk/dwc-plugin-template` CLAUDE.md
 - `src/components/` - thin Vue views. `test/` - mount tests with `test/fakeMachine.ts`.
 
 ## Rules
-- Never send G-code. Never write outside `<system>/MeshHistory/`. Nothing is read on open, only on a button press.
+- Never send G-code. Nothing is read on open, only on a button press.
+- Never write outside `<system>/MeshHistory/`, except mesh.g/bed.g (and their `.bak`) through `writeAutomation`, after the user has seen the change and pressed Save.
+- `model/automation.ts` decides where the lines go and refuses when adding them could change what the macro does. Do not loosen a refusal without a test. Editing by hand uses `dwc-gcode-editor` (`GcodeEditor.vue`).
 - Deleting and replacing need a confirm dialog naming the file.
 - CSV parsing is `parseHeightMap` from `dwc-gcode-core`; do not add another parser. Only the header date is read locally (`heightMap.ts`), because the core does not expose it.
 - Every UI string is in `src/i18n/en.json` (avoid `|` and `@`, which vue-i18n treats specially).
